@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src {{SCRIPT_HASHES}}; style-src {{STYLE_HASH}} https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: data:; connect-src https://generativelanguage.googleapis.com; base-uri 'none'; form-action 'none'">
+<meta name="description" content="FETCH is an AI multi-agent platform that matches lost and found items, verifies ownership and arranges handover.">
+<title>FETCH: lost and found, fetched by AI</title>
+<link rel="icon" type="image/png" href="{{FAVICON}}">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<section id="auth" class="auth" aria-labelledby="auth-h">
+  <div class="decor" aria-hidden="true"><span class="float f1">🎧</span><span class="float f2">👛</span><span class="float f3">🔑</span><span class="float f4">🍶</span></div>
+  <div class="auth-card">
+    <img class="logo big" src="{{LOGO}}" alt="" width="72" height="72">
+    <h1 id="auth-h" tabindex="-1">Welcome to FETCH</h1>
+    <p class="sub">Sign in to report lost things and get matches fetched.</p>
+    <div class="seg" role="group" aria-label="Sign-in method">
+      <button type="button" class="on" data-auth-tab="email" aria-pressed="true">Email</button>
+      <button type="button" data-auth-tab="phone" aria-pressed="false">Mobile</button>
+    </div>
+    <p id="auth-err" class="err" role="alert"></p>
+    <div id="p-email">
+      <h2 id="formTitle" class="ftitle">Sign in with email</h2>
+      <form id="emailForm" novalidate>
+        <label for="em">Email</label><input id="em" type="email" autocomplete="email" maxlength="254" required>
+        <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" maxlength="128" required>
+        <p id="pwHint" class="hint" hidden>Use 8 or more characters with at least one letter and one number.</p>
+        <label class="inline" for="showpw"><input id="showpw" type="checkbox"> Show password</label>
+        <button class="btn block" id="emailGo" type="submit">Sign in</button>
+      </form>
+      <button class="linkbtn" id="toggleSignup" type="button">New to FETCH? Sign up</button>
+    </div>
+    <div id="p-phone" hidden>
+      <div id="ph-step1"><form id="phoneForm" novalidate>
+        <label for="ph">Mobile number</label>
+        <div class="phone-row"><span class="cc" aria-hidden="true">+91</span><input id="ph" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="16" placeholder="98765 43210"></div>
+        <button class="btn block" type="submit">Send code</button>
+      </form></div>
+      <div id="ph-step2" hidden>
+        <p>We sent a 6-digit code to <b id="sentTo"></b>.</p>
+        <p class="demo-note" role="status">Demo mode: no SMS is sent. Your code is <b id="demoOtp"></b></p>
+        <form id="otpForm" novalidate>
+          <label for="otp">Enter the code</label><input id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
+          <button class="btn block" type="submit">Verify and continue</button>
+        </form>
+        <button class="linkbtn" id="resend" type="button">Resend code</button>
+        <button class="linkbtn" id="changeNum" type="button">Change number</button>
+      </div>
+    </div>
+    <label class="inline keep" for="keep"><input id="keep" type="checkbox"> Keep me signed in on this device</label>
+    <p class="hint">Demo sign-in: accounts and codes stay on this device. Connecting Firebase Authentication would add real SMS codes and verified emails.</p>
+  </div>
+</section>
+<div class="wrap" id="shell" hidden>
+<a class="skip" href="#main">Skip to main content</a>
+<header>
+  <div class="brand"><img class="logo" src="{{LOGO}}" alt="" width="52" height="52"> FETCH</div>
+  <nav aria-label="Primary">
+    <button type="button" data-view="app" aria-current="page">Home</button>
+    <button type="button" data-view="admin">Admin</button>
+  </nav>
+  <div class="user"><span class="who" id="who"></span><button type="button" class="btn alt small" id="signout">Sign out</button></div>
+  <button type="button" class="bell" id="bell" aria-expanded="false" aria-controls="notif" aria-label="Notifications, none new"><span aria-hidden="true">🔔</span><span class="badge-n" id="badge" hidden>0</span></button>
+</header>
+<section id="notif" class="notif" aria-labelledby="notif-h" hidden>
+  <h2 id="notif-h">Community alerts</h2>
+  <ul id="alerts" class="alerts"></ul>
+  <p class="hint">Alerts reach every open FETCH tab on this device. Connecting a backend such as Firebase would push them to every user.</p>
+  <button class="btn alt" type="button" id="enable">Turn on device alerts</button>
+  <button class="btn alt" type="button" id="clear">Clear</button>
+</section>
+<main id="main">
+<section id="app" aria-labelledby="hero-h">
+  <div class="hero">
+    <div class="decor" aria-hidden="true"><span class="float f1">🎧</span><span class="float f2">👛</span><span class="float f3">🔑</span><span class="float f4">🍶</span></div>
+    <div>
+      <h1 id="hero-h">Lost it? We’ll fetch it.</h1>
+      <p>Five AI agents sniff out matches between lost and found reports, ask questions only the owner can answer, and arrange a safe handover.</p>
+      <button class="btn" type="button" data-mode="lost">I lost something</button>
+      <button class="btn alt" type="button" data-mode="found">I found something</button>
+    </div>
+    <aside class="tagcard" aria-label="How FETCH works"><h2>How FETCH works</h2><ul>
+      <li><b>Intake</b> reads your photo and description</li>
+      <li><b>Matching</b> scores every candidate and explains why</li>
+      <li><b>Verification</b> quizzes the claimant and flags fraud</li>
+      <li><b>Handover</b> sets a pickup point and a one-time code</li></ul></aside>
+  </div>
+
+  <div class="grid" id="work">
+    <section class="card" aria-labelledby="rep-h">
+      <h2 id="rep-h">New report</h2>
+      <div class="seg" role="group" aria-label="Report type">
+        <button type="button" id="mL" data-mode="lost" aria-pressed="true">I lost it</button>
+        <button type="button" id="mF" data-mode="found" aria-pressed="false">I found it</button>
+      </div>
+      <div class="chips" role="group" aria-label="Example reports">
+        <span class="empty">Try an example:</span>
+        <button class="chip" type="button" data-preset="0">White AirPods case</button>
+        <button class="chip" type="button" data-preset="1">Blue steel bottle</button>
+        <button class="chip" type="button" data-preset="2">Black wallet</button>
+      </div>
+      <label for="desc">Describe the item</label>
+      <textarea id="desc" maxlength="300" placeholder="e.g. Black leather wallet, lost near the cafeteria around 1 pm"></textarea>
+      <div class="row">
+        <div><label for="loc">Location</label><select id="loc"></select></div>
+        <div><label for="time">Time</label><input id="time" type="time" value="14:00"></div>
+      </div>
+      <label for="photo">Photo (optional, JPG, PNG or WebP up to 4 MB)</label>
+      <input id="photo" type="file" accept="image/jpeg,image/png,image/webp">
+      <p id="photo-msg" class="hint" role="status"></p>
+      <label class="inline" for="mask"><input id="mask" type="checkbox" checked> Blur the photo until ownership is verified</label>
+      <img id="prev" alt="Preview of the uploaded item" hidden>
+      <details>
+        <summary>Use Google Gemini for photo analysis (optional)</summary>
+        <p class="hint">Gemini reads the photo and fills in details the text misses. Your key stays in this tab only and is never saved. Without a key, the built-in offline agents run.</p>
+        <label for="key">Gemini API key</label>
+        <input id="key" type="password" autocomplete="off" spellcheck="false">
+        <label for="model">Model</label>
+        <input id="model" type="text" value="gemini-2.5-flash" autocomplete="off">
+      </details>
+      <p><button class="btn" type="button" id="go">Find matches</button></p>
+    </section>
+    <section class="card" aria-labelledby="act-h">
+      <h2 id="act-h">Agent activity</h2>
+      <ol id="tl" role="log" aria-live="polite" aria-relevant="additions"><li class="empty">Fetching starts here. Submit a report and the agents get to work.</li></ol>
+    </section>
+  </div>
+
+  <section class="card mt" id="res" aria-labelledby="res-h" aria-busy="false">
+    <h2 id="res-h" tabindex="-1">Matches</h2>
+    <div id="pipe"></div>
+    <div id="matches" class="empty">No report yet. Fill in the form and choose Find matches.</div>
+  </section>
+  <section class="card mt" id="ver" aria-labelledby="ver-h" hidden></section>
+  <section class="card mt" id="hand" aria-labelledby="hand-h" hidden></section>
+</section>
+
+<section id="admin" class="card mt" aria-labelledby="adm-h" hidden>
+  <h2 id="adm-h" tabindex="-1">Admin dashboard</h2>
+  <div id="adm"></div>
+</section>
+</main>
+<footer>Runs in your browser. Offline agents use attribute matching; add a Gemini key for photo analysis and drafted messages. Hidden ownership answers are checked locally and never sent anywhere.</footer>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+<script src="auth.js"></script>
+</body>
+</html>
